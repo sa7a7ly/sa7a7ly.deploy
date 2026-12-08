@@ -10,9 +10,10 @@ import {
   submitAssignmentOnBehalf,
 } from '../services/api';
 import { useI18n } from '../context/I18nContext';
-import logo from '../images/image.png';
 import arabicEssayPdfLogo from '../images/ms_Eman_logo.jpeg';
-import { drawFeedbackTextToPdf } from '../utils/feedbackPdf';
+import { drawFeedbackTextToPdf } from '../utils/feedbackPdf';
+import { PageSummary, StatGrid, StatCard } from '../components/PageSummary';
+import logo from '../images/image.png';
 
 const PAGE_SIZE = 8;
 const FETCH_LIMIT = 50;
@@ -175,18 +176,18 @@ const GradeOnBehalfPage = () => {
             type="button"
             onClick={() => setSavedPage((p) => Math.max(1, p - 1))}
             disabled={savedPage === 1}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
           >
             Previous
           </button>
-          <span className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-slate-700">
+          <span className="rounded-xl bg-white px-3 py-1.5 text-sm font-semibold text-slate-700">
             {savedPage} / {totalSavedPages}
           </span>
           <button
             type="button"
             onClick={() => setSavedPage((p) => Math.min(totalSavedPages, p + 1))}
             disabled={savedPage === totalSavedPages}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
           >
             Next
           </button>
@@ -488,20 +489,20 @@ const GradeOnBehalfPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <nav className="bg-white shadow-sm">
+      <nav className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate(-1)}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               ← {t('common.back')}
             </button>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                 Sa7a7ly
               </p>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
                 {t('common.gradeOnBehalf')}
               </h1>
             </div>
@@ -512,7 +513,7 @@ const GradeOnBehalfPage = () => {
             </span>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+              className="px-4 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('common.logout')}
             </button>
@@ -521,50 +522,20 @@ const GradeOnBehalfPage = () => {
       </nav>
 
       <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
-        <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50 p-6 shadow-sm sm:p-8">
-          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-200/40 blur-2xl" />
-          <div className="absolute -left-12 -bottom-12 h-44 w-44 rounded-full bg-sky-200/40 blur-2xl" />
-          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4">
-            <img
-              src={logo}
-              alt="Sa7a7ly logo"
-              className="h-12 w-12 rounded-xl bg-white p-2 shadow"
-            />
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
-                {classroom?.name || t('common.classroom')}
-              </p>
-                <h2 className="text-3xl font-bold text-slate-900">
-                {t('common.gradeOnBehalf')}
-              </h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  {t('gradeOnBehalf.heroBody')}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-                  {t('common.assignments')}
-                </p>
-                <p className="mt-1 text-lg font-bold text-slate-900">{assignments.length}</p>
-              </div>
-              <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-                  {t('gradeOnBehalf.savedFeedbacks')}
-                </p>
-                <p className="mt-1 text-lg font-bold text-slate-900">{savedFeedbacks.length}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <PageSummary
+          title={t('common.gradeOnBehalf')}
+          subtitle={classroom?.name ? `${classroom.name} · ${t('gradeOnBehalf.heroBody')}` : t('gradeOnBehalf.heroBody')}
+        >
+          <StatGrid columns={2}>
+            <StatCard icon="file" tone="emerald" label={t('common.assignments')} value={assignments.length} />
+            <StatCard icon="check" tone="sky" label={t('gradeOnBehalf.savedFeedbacks')} value={savedFeedbacks.length} />
+          </StatGrid>
+        </PageSummary>
 
         <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                 {t('gradeOnBehalf.submissionForm')}
               </p>
               <h3 className="mt-1 text-xl font-bold text-slate-900">{t('common.uploadPdf')}</h3>
@@ -611,13 +582,13 @@ const GradeOnBehalfPage = () => {
                 type="file"
                 accept=".pdf"
                 onChange={handleFileChange}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm file:me-3 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
               />
             </label>
             <button
               type="submit"
               disabled={submitting}
-              className="md:col-span-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              className="md:col-span-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {submitting ? t('common.loading') : t('classroom.submitAssignment')}
             </button>
@@ -636,11 +607,11 @@ const GradeOnBehalfPage = () => {
                   {t('gradeOnBehalf.processedSuccessfully')}
                 </p>
               </div>
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-right">
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-end">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                   {t('submit.grade')}
                 </p>
-                <p className="text-2xl font-bold text-emerald-700">{result.grade}</p>
+                <p className="text-2xl font-bold text-emerald-700 tracking-tight">{result.grade}</p>
               </div>
             </div>
             <button
@@ -656,7 +627,7 @@ const GradeOnBehalfPage = () => {
                       ?.gradingProfile || 'GENERAL',
                 })
               }
-              className="mt-5 inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-100"
+              className="mt-5 inline-flex items-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-100 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('common.downloadPdf')}
             </button>
@@ -697,7 +668,7 @@ const GradeOnBehalfPage = () => {
                         {submission.studentDisplayName}
                       </p>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                    <div className="rounded-xl border border-slate-200 bg-white px-3 py-2">
                       <p className="text-[11px] uppercase tracking-[0.14em] text-slate-500">
                         {t('submit.grade')}
                       </p>
@@ -728,7 +699,7 @@ const GradeOnBehalfPage = () => {
                             )?.gradingProfile || 'GENERAL',
                         })
                       }
-                      className="mt-1 inline-flex w-fit items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-100"
+                      className="mt-1 inline-flex w-fit items-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-100 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                     >
                       {t('common.downloadPdf')}
                     </button>
@@ -736,7 +707,7 @@ const GradeOnBehalfPage = () => {
                       type="button"
                       onClick={() => handleDeleteSavedSubmission(submission._id)}
                       disabled={deletingSubmissionId === submission._id}
-                      className="mt-1 inline-flex w-fit items-center rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                      className="mt-1 inline-flex w-fit items-center rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                     >
                       {deletingSubmissionId === submission._id ? t('common.loading') : 'Delete'}
                     </button>
@@ -749,7 +720,7 @@ const GradeOnBehalfPage = () => {
         </section>
 
         {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
             {error}
           </div>
         )}

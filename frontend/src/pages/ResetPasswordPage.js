@@ -8,7 +8,7 @@ const PasswordEyeButton = ({ visible, onClick, label }) => (
   <button
     type="button"
     onClick={onClick}
-    className="absolute inset-y-0 right-3 inline-flex items-center justify-center text-slate-500 transition hover:text-emerald-700"
+    className="absolute inset-y-0 end-3 inline-flex items-center justify-center text-slate-500 transition hover:text-emerald-700"
     aria-label={label}
     title={label}
   >
@@ -70,10 +70,10 @@ const ResetPasswordPage = () => {
   const { t } = useI18n();
 
   const getInputClassName = (hasError) =>
-    `w-full px-4 py-2 border rounded-lg transition focus:outline-none focus:ring-2 ${
+    `w-full rounded-xl border bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:outline-none focus:ring-4 ${
       hasError
-        ? 'border-red-400 bg-red-50/70 focus:ring-red-500'
-        : 'border-slate-300 focus:ring-emerald-500'
+        ? 'border-red-400 bg-red-50/60 focus:border-red-500 focus:ring-red-500/15'
+        : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/15'
     }`;
 
   const validateForm = () => {
@@ -129,8 +129,8 @@ const ResetPasswordPage = () => {
             <div className="flex items-center gap-3">
               <img src={logo} alt="Sa7a7ly logo" className="h-12 w-12 rounded-xl bg-white/10 p-2" />
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-200">Sa7a7ly</p>
-                <h1 className="text-3xl font-bold">{t('auth.resetPasswordTitle')}</h1>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">Sa7a7ly</p>
+                <h1 className="text-3xl font-bold tracking-tight">{t('auth.resetPasswordTitle')}</h1>
               </div>
             </div>
             <p className="mt-6 text-sm text-emerald-100/90">{t('auth.resetPasswordHelp')}</p>
@@ -139,7 +139,7 @@ const ResetPasswordPage = () => {
         </div>
 
         <div className="p-8 sm:p-10">
-          <h2 className="mt-2 text-2xl font-bold text-slate-900">{t('auth.resetPasswordTitle')}</h2>
+          <h2 className="mt-2 text-2xl font-bold text-slate-900 tracking-tight">{t('auth.resetPasswordTitle')}</h2>
           <p className="mt-2 text-sm text-slate-600">{t('auth.resetPasswordHelp')}</p>
 
           {notice && (
@@ -165,7 +165,7 @@ const ResetPasswordPage = () => {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
             <div>
-              <label className="block text-slate-700 font-semibold mb-2">
+              <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                 {t('common.password')} <span className="text-red-500">*</span>
               </label>
               <div className="relative">
@@ -179,7 +179,7 @@ const ResetPasswordPage = () => {
                     if (error) setError('');
                   }}
                   autoComplete="new-password"
-                  className={`${getInputClassName(Boolean(fieldErrors.password))} pr-20`}
+                  className={`${getInputClassName(Boolean(fieldErrors.password))} pe-20`}
                   placeholder="••••••••"
                   aria-invalid={Boolean(fieldErrors.password)}
                 />
@@ -195,7 +195,7 @@ const ResetPasswordPage = () => {
             </div>
 
             <div>
-              <label className="block text-slate-700 font-semibold mb-2">
+              <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                 {t('auth.confirmPassword')} <span className="text-red-500">*</span>
               </label>
               <div className="relative">
@@ -209,7 +209,7 @@ const ResetPasswordPage = () => {
                     if (error) setError('');
                   }}
                   autoComplete="new-password"
-                  className={`${getInputClassName(Boolean(fieldErrors.confirmPassword))} pr-20`}
+                  className={`${getInputClassName(Boolean(fieldErrors.confirmPassword))} pe-20`}
                   placeholder="••••••••"
                   aria-invalid={Boolean(fieldErrors.confirmPassword)}
                 />
@@ -227,7 +227,7 @@ const ResetPasswordPage = () => {
             <button
               type="submit"
               disabled={loading || !token}
-              className="w-full px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 transition disabled:opacity-50"
+              className="w-full px-4 py-2.5 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition disabled:opacity-50 text-sm shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {loading ? t('common.loading') : t('auth.resetPasswordButton')}
             </button>

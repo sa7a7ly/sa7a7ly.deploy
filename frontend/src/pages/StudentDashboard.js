@@ -153,7 +153,7 @@ const StudentDashboard = () => {
       : null;
   return (
     <div className="min-h-screen bg-slate-50">
-      <nav className="bg-white shadow-sm">
+      <nav className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center">
           <div className="flex items-center gap-3">
             <img
@@ -162,10 +162,10 @@ const StudentDashboard = () => {
               className="h-10 w-10 rounded-xl bg-white p-2 shadow"
             />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                 Sa7a7ly
               </p>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
                 {t('dashboards.student')}
               </h1>
             </div>
@@ -174,7 +174,7 @@ const StudentDashboard = () => {
             <button
               type="button"
               onClick={() => navigate('/student-progress')}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('progress.title')}
             </button>
@@ -184,7 +184,7 @@ const StudentDashboard = () => {
                 const el = document.getElementById('join-classroom');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition"
+              className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('classroom.joinAClassroom')}
             </button>
@@ -193,7 +193,7 @@ const StudentDashboard = () => {
             </span>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+              className="px-4 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('common.logout')}
             </button>
@@ -204,7 +204,7 @@ const StudentDashboard = () => {
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
               {t('studentDashboard.today')}
             </p>
             <h2 className="mt-2 text-xl font-bold text-slate-900">
@@ -242,14 +242,14 @@ const StudentDashboard = () => {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
               {t('studentDashboard.pending')}
             </p>
             <h2 className="mt-2 text-xl font-bold text-slate-900">
               {t('studentDashboard.assignmentsToSubmit')}
             </h2>
             <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4">
-              <p className="text-3xl font-bold text-slate-900">
+              <p className="text-3xl font-bold text-slate-900 tracking-tight">
                 {pendingAssignments.length}
               </p>
               <p className="text-sm text-slate-600">
@@ -268,7 +268,7 @@ const StudentDashboard = () => {
                     onClick={() =>
                       navigate(`/submit-assignment/${assignment._id}`)
                     }
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-start text-sm text-slate-700 hover:bg-slate-50 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                   >
                     {assignment.title}
                   </button>
@@ -278,7 +278,7 @@ const StudentDashboard = () => {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
               {t('studentDashboard.progress')}
             </p>
             <h2 className="mt-2 text-xl font-bold text-slate-900">
@@ -286,13 +286,13 @@ const StudentDashboard = () => {
             </h2>
             <div className="mt-4 grid grid-cols-2 gap-4 text-center">
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                <p className="text-2xl font-bold text-slate-900">
+                <p className="text-2xl font-bold text-slate-900 tracking-tight">
                   {averageGrade ?? '--'}
                 </p>
                 <p className="text-xs text-slate-600">{t('progress.average')}</p>
               </div>
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                <p className="text-2xl font-bold text-slate-900">
+                <p className="text-2xl font-bold text-slate-900 tracking-tight">
                   {latestGrade ?? '--'}
                 </p>
                 <p className="text-xs text-slate-600">{t('progress.latest')}</p>
@@ -301,7 +301,7 @@ const StudentDashboard = () => {
             <button
               type="button"
               onClick={() => navigate('/student-progress')}
-              className="mt-4 w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+              className="mt-4 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('progress.title')}
             </button>
@@ -315,10 +315,10 @@ const StudentDashboard = () => {
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
                   {t('studentDashboard.quickJoin')}
                 </p>
-                <h2 className="text-2xl font-bold text-slate-900">
+                <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
                   {t('classroom.joinAClassroom')}
                 </h2>
               </div>
@@ -339,18 +339,18 @@ const StudentDashboard = () => {
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                 placeholder={t('studentDashboard.enterJoinCode')}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
               />
               <button
                 type="submit"
                 disabled={joining || !joinCode}
-                className="w-full px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-semibold disabled:opacity-50"
+                className="w-full px-6 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition font-semibold disabled:opacity-50 text-sm shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
               >
                 {joining ? t('common.loading') : t('classroom.joinAClassroom')}
               </button>
             </form>
             {joiningError && (
-              <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {joiningError}
               </div>
             )}
@@ -359,10 +359,10 @@ const StudentDashboard = () => {
           <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
                   {t('studentDashboard.myClasses')}
                 </p>
-                <h2 className="text-2xl font-bold text-slate-900">
+                <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
                   {t('common.classrooms')}
                 </h2>
               </div>
@@ -395,12 +395,12 @@ const StudentDashboard = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('studentDashboard.searchClasses')}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
               />
             </div>
 
             {error && (
-              <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {error}
               </div>
             )}
@@ -447,7 +447,7 @@ const StudentDashboard = () => {
                       onClick={() =>
                         navigate(`/classroom/${classroom._id}/student`)
                       }
-                      className="mt-4 w-full rounded-lg border border-slate-200 bg-slate-900 px-4 py-2 text-white transition hover:bg-slate-800"
+                      className="mt-4 w-full rounded-xl border border-slate-200 bg-slate-900 px-4 py-2.5 text-white transition hover:bg-slate-800 font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                     >
                       {t('classroom.viewClassroom')}
                     </button>
@@ -461,7 +461,7 @@ const StudentDashboard = () => {
 
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
               {t('studentDashboard.feedback')}
             </p>
             <h2 className="mt-2 text-xl font-bold text-slate-900">
@@ -494,7 +494,7 @@ const StudentDashboard = () => {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
               {t('studentDashboard.help')}
             </p>
             <h2 className="mt-2 text-xl font-bold text-slate-900">

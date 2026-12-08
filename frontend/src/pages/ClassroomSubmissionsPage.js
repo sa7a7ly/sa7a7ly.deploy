@@ -11,7 +11,8 @@ import {
   updateSubmission,
 } from '../services/api';
 import { useI18n } from '../context/I18nContext';
-import logo from '../images/image.png';
+import logo from '../images/image.png';
+import { PageSummary, StatGrid, StatCard } from '../components/PageSummary';
 
 const PAGE_SIZE = 10;
 const FETCH_LIMIT = 50;
@@ -493,20 +494,20 @@ const ClassroomSubmissionsPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <nav className="bg-white shadow-sm">
+      <nav className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate(-1)}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               ← {t('common.back')}
             </button>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                 Sa7a7ly
               </p>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
                 {t('common.submissions')}
               </h1>
             </div>
@@ -517,7 +518,7 @@ const ClassroomSubmissionsPage = () => {
             </span>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+              className="px-4 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('common.logout')}
             </button>
@@ -526,49 +527,29 @@ const ClassroomSubmissionsPage = () => {
       </nav>
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50 p-6 shadow-sm">
-          <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-emerald-200/40 blur-2xl" />
-          <div className="absolute -left-12 -bottom-12 h-40 w-40 rounded-full bg-sky-200/40 blur-2xl" />
-          <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-2xl">
-              <div className="flex items-center gap-3">
-                <img
-                  src={logo}
-                  alt="Sa7a7ly logo"
-                  className="h-11 w-11 rounded-xl bg-white p-2 shadow"
-                />
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
-                    {classroom?.name || t('common.classroom')}
-                  </p>
-                  <h2 className="text-3xl font-bold text-slate-900">
-                    {t('common.submissions')}
-                  </h2>
-                </div>
-              </div>
-              <p className="mt-3 text-slate-700">
-                {t('resubmissions.review')}
-              </p>
-              <button
-                type="button"
-                onClick={handlePublishAllReviewed}
-                disabled={publishingAll || submissions.length === 0}
-                className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-              >
-                {publishingAll ? t('common.loading') : 'Publish all as reviewed'}
-              </button>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white/80 px-6 py-4 text-center shadow-sm">
-              <p className="text-2xl font-bold text-slate-900">
-                {submissions.length}
-              </p>
-              <p className="text-sm text-slate-600">{t('common.submissions')}</p>
-            </div>
-          </div>
-        </div>
+        <PageSummary
+          title={t('common.submissions')}
+          subtitle={classroom?.name ? `${classroom.name} · ${t('resubmissions.review')}` : t('resubmissions.review')}
+          actions={
+            <button
+              type="button"
+              onClick={handlePublishAllReviewed}
+              disabled={publishingAll || submissions.length === 0}
+              className="mt-4 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 transition shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
+            >
+              {publishingAll ? t('common.loading') : 'Publish all as reviewed'}
+            </button>
+          }
+        >
+          <StatGrid>
+            <StatCard icon="inbox" tone="sky" label={t('stats.total')} value={submissions.length} />
+            <StatCard icon="check" tone="emerald" label={t('stats.graded')} value={submissions.filter((s) => typeof s.grade === 'number').length} />
+            <StatCard wide icon="star" tone="violet" label={t('stats.reviewed')} value={submissions.filter((s) => s.reviewedByStaffAt).length} />
+          </StatGrid>
+        </PageSummary>
 
         {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
             {error}
           </div>
         )}
@@ -586,10 +567,10 @@ const ClassroomSubmissionsPage = () => {
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
                     Progress
                   </p>
-                  <h3 className="text-2xl font-bold text-slate-900">
+                  <h3 className="text-2xl font-bold text-slate-900 tracking-tight">
                     Student feedback trend
                   </h3>
                 </div>
@@ -600,7 +581,7 @@ const ClassroomSubmissionsPage = () => {
               <button
                 type="button"
                 onClick={() => setShowStudentTrend((prev) => !prev)}
-                className="mt-4 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="mt-4 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
               >
                 {showStudentTrend ? 'Hide trend' : 'View trend'}
               </button>
@@ -641,10 +622,10 @@ const ClassroomSubmissionsPage = () => {
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
                     Reports
                   </p>
-                  <h3 className="text-2xl font-bold text-slate-900">
+                  <h3 className="text-2xl font-bold text-slate-900 tracking-tight">
                     Assignment grade reports
                   </h3>
                 </div>
@@ -669,7 +650,7 @@ const ClassroomSubmissionsPage = () => {
                       <button
                         type="button"
                         onClick={() => exportAssignmentReport(report)}
-                        className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                        className="rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 transition disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                       >
                         Export PDF
                       </button>
@@ -724,7 +705,7 @@ const ClassroomSubmissionsPage = () => {
                       <button
                         type="button"
                         onClick={() => toggleFeedback(submission._id)}
-                        className="mt-3 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                        className="mt-3 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                       >
                         {openFeedback[submission._id]
                           ? t('common.close')
@@ -734,7 +715,7 @@ const ClassroomSubmissionsPage = () => {
                         <button
                           type="button"
                           onClick={() => handleViewPdf(submission._id)}
-                          className="mt-3 ml-2 inline-flex rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                          className="mt-3 ms-2 inline-flex rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                         >
                           {t('common.viewPdf')}
                         </button>
@@ -743,7 +724,7 @@ const ClassroomSubmissionsPage = () => {
                         type="button"
                         onClick={() => handleDeleteSubmission(submission._id)}
                         disabled={deletingSubmissionId === submission._id}
-                        className="mt-3 ml-2 inline-flex rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                        className="mt-3 ms-2 inline-flex rounded-xl border border-red-200 px-3 py-2.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                       >
                         {deletingSubmissionId === submission._id ? t('common.loading') : 'Delete'}
                       </button>
@@ -763,7 +744,7 @@ const ClassroomSubmissionsPage = () => {
                               onChange={(e) =>
                                 handleGradeChange(submission._id, e.target.value)
                               }
-                              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                              className="w-full text-sm text-slate-700 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
                             />
                           </div>
 
@@ -781,7 +762,7 @@ const ClassroomSubmissionsPage = () => {
                               onChange={(e) =>
                                 handleFeedbackChange(submission._id, e.target.value)
                               }
-                              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                              className="w-full text-sm text-slate-700 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
                             />
                           </div>
 
@@ -789,7 +770,7 @@ const ClassroomSubmissionsPage = () => {
                             type="button"
                             disabled={savingSubmissionId === submission._id}
                             onClick={() => handleSaveReview(submission)}
-                            className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                            className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 transition shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                           >
                             {savingSubmissionId === submission._id
                               ? t('common.loading')
@@ -815,18 +796,18 @@ const ClassroomSubmissionsPage = () => {
                     type="button"
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                    className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                   >
                     Previous
                   </button>
-                  <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700">
+                  <span className="rounded-xl bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700">
                     {currentPage} / {totalPages}
                   </span>
                   <button
                     type="button"
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage === totalPages}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                    className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                   >
                     Next
                   </button>

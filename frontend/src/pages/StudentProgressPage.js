@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getStudentSubmissions } from '../services/api';
 import { useI18n } from '../context/I18nContext';
-import logo from '../images/image.png';
+import logo from '../images/image.png';
+import { PageSummary, StatGrid, StatCard } from '../components/PageSummary';
 
 const StudentProgressPage = () => {
   const { user, logout } = useAuth();
@@ -110,20 +111,20 @@ const StudentProgressPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <nav className="bg-white shadow-sm">
+      <nav className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/student-dashboard')}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               ← {t('common.back')}
             </button>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                 Sa7a7ly
               </p>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
                 {t('progress.title')}
               </h1>
             </div>
@@ -134,7 +135,7 @@ const StudentProgressPage = () => {
             </span>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+              className="px-4 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('common.logout')}
             </button>
@@ -143,58 +144,14 @@ const StudentProgressPage = () => {
       </nav>
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50 p-6 shadow-sm">
-          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-200/40 blur-2xl" />
-          <div className="absolute -left-12 -bottom-12 h-44 w-44 rounded-full bg-sky-200/40 blur-2xl" />
-          <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-2xl">
-              <div className="flex items-center gap-3">
-                <img
-                  src={logo}
-                  alt="Sa7a7ly logo"
-                  className="h-12 w-12 rounded-xl bg-white p-2 shadow"
-                />
-                <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">
-                    {t('progress.subtitle')}
-                  </p>
-                  <h2 className="text-3xl font-bold text-slate-900 md:text-4xl">
-                    {t('progress.headline')}
-                  </h2>
-                </div>
-              </div>
-              <p className="mt-4 text-base leading-relaxed text-slate-700">
-                {advice}
-              </p>
-            </div>
-            <div className="grid w-full max-w-sm grid-cols-2 gap-4 text-center">
-              <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                <p className="text-2xl font-bold text-slate-900">
-                  {metrics.avg}%
-                </p>
-                <p className="text-sm text-slate-600">{t('progress.average')}</p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                <p className="text-2xl font-bold text-slate-900">
-                  {metrics.best}%
-                </p>
-                <p className="text-sm text-slate-600">{t('progress.best')}</p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                <p className="text-2xl font-bold text-slate-900">
-                  {metrics.last}%
-                </p>
-                <p className="text-sm text-slate-600">{t('progress.latest')}</p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                <p className="text-2xl font-bold text-slate-900">
-                  {metrics.points.length}
-                </p>
-                <p className="text-sm text-slate-600">{t('progress.count')}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <PageSummary title={t('progress.headline')} subtitle={advice}>
+          <StatGrid columns={4}>
+            <StatCard icon="chart" tone="emerald" label={t('progress.average')} value={`${metrics.avg}%`} />
+            <StatCard icon="star" tone="amber" label={t('progress.best')} value={`${metrics.best}%`} />
+            <StatCard icon="clock" tone="sky" label={t('progress.latest')} value={`${metrics.last}%`} />
+            <StatCard icon="file" tone="violet" label={t('progress.count')} value={metrics.points.length} />
+          </StatGrid>
+        </PageSummary>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
           <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
@@ -239,7 +196,7 @@ const StudentProgressPage = () => {
         </div>
 
         {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
             {error}
           </div>
         )}

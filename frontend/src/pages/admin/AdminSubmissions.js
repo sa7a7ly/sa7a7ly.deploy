@@ -5,8 +5,8 @@ import {
   getSubmissionPdf,
   resubmitSubmission,
 } from '../../services/api';
-import logo from '../../images/image.png';
-import { useI18n } from '../../context/I18nContext';
+import { useI18n } from '../../context/I18nContext';
+import { PageSummary, StatGrid, StatCard } from '../../components/PageSummary';
 
 const RefreshIcon = ({ className = 'h-4 w-4' }) => (
   <svg
@@ -112,54 +112,24 @@ const AdminSubmissions = () => {
 
   return (
     <section className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50 p-6 shadow-sm">
-        <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-emerald-200/40 blur-2xl" />
-        <div className="absolute -left-12 -bottom-12 h-40 w-40 rounded-full bg-sky-200/40 blur-2xl" />
-        <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-3">
-              <img
-                src={logo}
-                alt="Sa7a7ly logo"
-                className="h-11 w-11 rounded-xl bg-white p-2 shadow"
-              />
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
-                  Admin
-                </p>
-                <h2 className="text-3xl font-bold text-slate-900">
-                  {t('admin.overviewSubmissions')}
-                </h2>
-              </div>
-            </div>
-            <p className="mt-3 text-slate-700">{t('admin.submissionsOverview')}</p>
-          </div>
-          <div className="grid w-full max-w-xs grid-cols-2 gap-3 text-center">
-            <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-              <p className="text-2xl font-bold text-slate-900">
-                {submissions.length}
-              </p>
-              <p className="text-sm text-slate-600">{t('common.total')}</p>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-              <p className="text-2xl font-bold text-slate-900">Track</p>
-              <p className="text-sm text-slate-600">Grades</p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <PageSummary title={t('admin.overviewSubmissions')} subtitle={t('admin.submissionsOverview')}>
+        <StatGrid columns={2}>
+          <StatCard icon="inbox" tone="sky" label={t('stats.total')} value={submissions.length} />
+          <StatCard icon="check" tone="emerald" label={t('stats.graded')} value={submissions.filter((s) => typeof s.grade === 'number').length} />
+        </StatGrid>
+      </PageSummary>
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-        <h3 className="text-2xl font-bold text-slate-900 mb-4">
+        <h3 className="text-2xl font-bold text-slate-900 mb-4 tracking-tight">
           {t('common.submissions')}
         </h3>
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4">
           {error}
         </div>
       )}
       {success && (
-        <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-700">
+        <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-700">
           {success}
         </div>
       )}
@@ -202,7 +172,7 @@ const AdminSubmissions = () => {
                   <button
                     type="button"
                     onClick={() => handleViewPdf(s._id)}
-                    className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    className="rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                   >
                     {t('common.viewPdf')}
                   </button>
@@ -211,7 +181,7 @@ const AdminSubmissions = () => {
                   type="button"
                   onClick={() => setPendingResubmit(s)}
                   disabled={Boolean(resubmittingSubmissionId || deletingSubmissionId)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                 >
                   <RefreshIcon />
                   {resubmittingSubmissionId === s._id ? t('common.loading') : 'Resubmit'}
@@ -220,7 +190,7 @@ const AdminSubmissions = () => {
                   type="button"
                   onClick={() => handleDeleteSubmission(s._id)}
                   disabled={deletingSubmissionId === s._id || resubmittingSubmissionId === s._id}
-                  className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-xl border border-red-200 px-3 py-2.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                 >
                   {deletingSubmissionId === s._id ? t('common.loading') : 'Delete'}
                 </button>
@@ -249,7 +219,7 @@ const AdminSubmissions = () => {
                 type="button"
                 onClick={() => setPendingResubmit(null)}
                 disabled={resubmittingSubmissionId === pendingResubmit._id}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
               >
                 Cancel
               </button>
@@ -257,7 +227,7 @@ const AdminSubmissions = () => {
                 type="button"
                 onClick={handleConfirmResubmit}
                 disabled={resubmittingSubmissionId === pendingResubmit._id}
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
               >
                 <RefreshIcon />
                 {resubmittingSubmissionId === pendingResubmit._id

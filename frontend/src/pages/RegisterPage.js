@@ -9,7 +9,7 @@ const PasswordEyeButton = ({ visible, onClick, label }) => (
   <button
     type="button"
     onClick={onClick}
-    className="absolute inset-y-0 right-3 inline-flex items-center justify-center text-slate-500 transition hover:text-emerald-700"
+    className="absolute inset-y-0 end-3 inline-flex items-center justify-center text-slate-500 transition hover:text-emerald-700"
     aria-label={label}
     title={label}
   >
@@ -86,10 +86,10 @@ const RegisterPage = () => {
   const activeFormData = showAssistantForm ? assistantFormData : studentFormData;
 
   const getInputClassName = (hasError) =>
-    `w-full px-4 py-2 border rounded-lg transition focus:outline-none focus:ring-2 ${
+    `w-full rounded-xl border bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:outline-none focus:ring-4 ${
       hasError
-        ? 'border-red-400 bg-red-50/70 focus:ring-red-500'
-        : 'border-slate-300 focus:ring-emerald-500'
+        ? 'border-red-400 bg-red-50/60 focus:border-red-500 focus:ring-red-500/15'
+        : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/15'
     }`;
 
   const validateStudentForm = () => {
@@ -337,10 +337,10 @@ const RegisterPage = () => {
                 className="h-12 w-12 rounded-xl bg-white/10 p-2"
               />
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-200">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">
                   Sa7a7ly
                 </p>
-                <h1 className="text-3xl font-bold">{t('auth.createAccount')}</h1>
+                <h1 className="text-3xl font-bold tracking-tight">{t('auth.createAccount')}</h1>
               </div>
             </div>
             <p className="mt-6 text-sm text-emerald-100/90">
@@ -360,15 +360,15 @@ const RegisterPage = () => {
               className="h-10 w-10 rounded-xl bg-slate-100 p-2"
             />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                 Sa7a7ly
               </p>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
                 {t('auth.createAccount')}
               </h1>
             </div>
           </div>
-          <h2 className="mt-6 text-2xl font-bold text-slate-900">
+          <h2 className="mt-6 text-2xl font-bold text-slate-900 tracking-tight">
             {showAssistantForm
               ? t('auth.registerAssistant')
               : t('auth.registerStudent')}
@@ -399,7 +399,7 @@ const RegisterPage = () => {
           noValidate
         >
           <div>
-            <label className="mb-2 block font-semibold text-slate-700">
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
               {t('common.name')} <span className="text-red-500">*</span>
             </label>
             <input
@@ -418,7 +418,7 @@ const RegisterPage = () => {
           </div>
 
           <div>
-            <label className="mb-2 block font-semibold text-slate-700">
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
               {t('common.email')} <span className="text-red-500">*</span>
             </label>
             <input
@@ -437,7 +437,7 @@ const RegisterPage = () => {
           </div>
 
           <div>
-            <label className="mb-2 block font-semibold text-slate-700">
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
               {t('common.password')} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
@@ -447,7 +447,7 @@ const RegisterPage = () => {
                 value={activeFormData.password}
                 onChange={showAssistantForm ? handleAssistantChange : handleStudentChange}
                 autoComplete="new-password"
-                className={`${getInputClassName(Boolean(fieldErrors.password))} pr-20`}
+                className={`${getInputClassName(Boolean(fieldErrors.password))} pe-20`}
                 placeholder="••••••••"
                 aria-invalid={Boolean(fieldErrors.password)}
               />
@@ -463,7 +463,7 @@ const RegisterPage = () => {
           </div>
 
           <div>
-            <label className="mb-2 block font-semibold text-slate-700">
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
               {t('auth.confirmPassword')} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
@@ -473,7 +473,7 @@ const RegisterPage = () => {
                 value={activeFormData.confirmPassword}
                 onChange={showAssistantForm ? handleAssistantChange : handleStudentChange}
                 autoComplete="new-password"
-                className={`${getInputClassName(Boolean(fieldErrors.confirmPassword))} pr-20`}
+                className={`${getInputClassName(Boolean(fieldErrors.confirmPassword))} pe-20`}
                 placeholder="••••••••"
                 aria-invalid={Boolean(fieldErrors.confirmPassword)}
               />
@@ -490,7 +490,7 @@ const RegisterPage = () => {
 
           {showAssistantForm && (
             <div>
-              <label className="mb-2 block font-semibold text-slate-700">
+              <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                 {t('auth.assistantCode')} <span className="text-red-500">*</span>
               </label>
               <input
@@ -512,7 +512,7 @@ const RegisterPage = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 transition disabled:opacity-50"
+            className="w-full px-4 py-2.5 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition disabled:opacity-50 text-sm shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
           >
             {loading
               ? 'Registering...'
@@ -532,7 +532,7 @@ const RegisterPage = () => {
             setFormNotice('');
             setFieldErrors({});
           }}
-          className="w-full mt-3 px-4 py-2 bg-white text-emerald-700 border border-emerald-600 rounded-lg font-semibold hover:bg-emerald-50 transition"
+          className="w-full mt-3 px-4 py-2.5 bg-white text-emerald-700 border border-emerald-600 rounded-xl font-semibold hover:bg-emerald-50 transition text-sm disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
         >
           {showAssistantForm ? t('auth.backToStudent') : t('auth.loginAsAssistant')}
         </button>

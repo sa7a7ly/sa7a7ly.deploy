@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { createTeacher, getUsers, updateTeacherSubscription } from '../../services/api';
-import logo from '../../images/image.png';
-import { useI18n } from '../../context/I18nContext';
+import { useI18n } from '../../context/I18nContext';
+import { PageSummary, StatGrid, StatCard } from '../../components/PageSummary';
 
 const AdminTeachers = () => {
   const [loading, setLoading] = useState(true);
@@ -128,49 +128,19 @@ const AdminTeachers = () => {
 
   return (
     <section className="space-y-8">
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50 p-6 shadow-sm">
-        <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-emerald-200/40 blur-2xl" />
-        <div className="absolute -left-12 -bottom-12 h-40 w-40 rounded-full bg-sky-200/40 blur-2xl" />
-        <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-3">
-              <img
-                src={logo}
-                alt="Sa7a7ly logo"
-                className="h-11 w-11 rounded-xl bg-white p-2 shadow"
-              />
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
-                  Admin
-                </p>
-                <h2 className="text-3xl font-bold text-slate-900">
-                  {t('admin.teacherManagement')}
-                </h2>
-              </div>
-            </div>
-            <p className="mt-3 text-slate-700">{t('admin.teachersOverview')}</p>
-          </div>
-          <div className="grid w-full max-w-xs grid-cols-2 gap-3 text-center">
-            <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-              <p className="text-2xl font-bold text-slate-900">
-                {teachers.length}
-              </p>
-              <p className="text-sm text-slate-600">{t('common.teachers')}</p>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-              <p className="text-2xl font-bold text-slate-900">Secure</p>
-              <p className="text-sm text-slate-600">Access</p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <PageSummary title={t('admin.teacherManagement')} subtitle={t('admin.teachersOverview')}>
+        <StatGrid columns={2}>
+          <StatCard icon="user" tone="emerald" label={t('common.teachers')} value={teachers.length} />
+          <StatCard icon="shield" tone="sky" label={t('stats.activeSubscriptions')} value={teachers.filter((x) => ['ACTIVE', 'TRIAL'].includes(x.subscriptionStatus)).length} />
+        </StatGrid>
+      </PageSummary>
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-        <h3 className="text-2xl font-bold text-slate-900 mb-4">
+        <h3 className="text-2xl font-bold text-slate-900 mb-4 tracking-tight">
           {t('admin.createTeacher')}
         </h3>
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4">
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4">
             {error}
           </div>
         )}
@@ -179,7 +149,7 @@ const AdminTeachers = () => {
           className="grid grid-cols-1 md:grid-cols-2 gap-4"
         >
           <div>
-            <label className="block text-slate-700 font-semibold mb-2">
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
               {t('common.name')}
             </label>
             <input
@@ -188,11 +158,11 @@ const AdminTeachers = () => {
               value={formData.name}
               onChange={handleChange}
               required
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
             />
           </div>
           <div>
-            <label className="block text-slate-700 font-semibold mb-2">
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
               {t('common.email')}
             </label>
             <input
@@ -201,11 +171,11 @@ const AdminTeachers = () => {
               value={formData.email}
               onChange={handleChange}
               required
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
             />
           </div>
           <div>
-            <label className="block text-slate-700 font-semibold mb-2">
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
               {t('common.password')}
             </label>
             <input
@@ -214,11 +184,11 @@ const AdminTeachers = () => {
               value={formData.password}
               onChange={handleChange}
               required
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
             />
           </div>
           <div>
-            <label className="block text-slate-700 font-semibold mb-2">
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
               Maximum submissions
             </label>
             <input
@@ -227,11 +197,11 @@ const AdminTeachers = () => {
               name="maxSubmissions"
               value={formData.maxSubmissions}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
             />
           </div>
           <div>
-            <label className="block text-slate-700 font-semibold mb-2">
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
               {t('common.adminSecret')}
             </label>
             <input
@@ -240,14 +210,14 @@ const AdminTeachers = () => {
               value={formData.adminSecret}
               onChange={handleChange}
               required
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
             />
           </div>
           <div className="md:col-span-2">
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-semibold disabled:opacity-50"
+              className="px-6 py-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition font-semibold disabled:opacity-50 text-sm shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {submitting ? t('common.loading') : t('admin.createTeacher')}
             </button>
@@ -256,7 +226,7 @@ const AdminTeachers = () => {
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-        <h3 className="text-2xl font-bold text-slate-900 mb-4">
+        <h3 className="text-2xl font-bold text-slate-900 mb-4 tracking-tight">
           {t('common.teachers')}
         </h3>
         {loading ? (
@@ -297,7 +267,7 @@ const AdminTeachers = () => {
                       onChange={(e) =>
                         handleSubscriptionChange(teacher._id, 'status', e.target.value)
                       }
-                      className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                      className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
                     >
                       <option value="TRIAL">{t('subscription.trial')}</option>
                       <option value="ACTIVE">{t('subscription.active')}</option>
@@ -311,7 +281,7 @@ const AdminTeachers = () => {
                       onChange={(e) =>
                         handleSubscriptionChange(teacher._id, 'months', e.target.value)
                       }
-                      className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                      className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
                       placeholder={t('common.months')}
                     />
                     <input
@@ -321,14 +291,14 @@ const AdminTeachers = () => {
                       onChange={(e) =>
                         handleSubscriptionChange(teacher._id, 'maxSubmissions', e.target.value)
                       }
-                      className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                      className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
                       placeholder="Max submissions"
                     />
                     <button
                       type="button"
                       onClick={() => handleSubscriptionUpdate(teacher._id)}
                       disabled={submittingSubscription === teacher._id}
-                      className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                      className="rounded-xl bg-slate-900 px-3 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                     >
                       {submittingSubscription === teacher._id
                         ? t('common.loading')

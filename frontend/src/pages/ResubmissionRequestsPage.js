@@ -6,7 +6,8 @@ import {
   updateResubmissionRequest,
 } from '../services/api';
 import logo from '../images/image.png';
-import { useI18n } from '../context/I18nContext';
+import { useI18n } from '../context/I18nContext';
+import { PageSummary, StatGrid, StatCard } from '../components/PageSummary';
 
 const ResubmissionRequestsPage = () => {
   const { user, logout } = useAuth();
@@ -52,7 +53,7 @@ const ResubmissionRequestsPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <nav className="bg-white shadow-sm">
+      <nav className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <img
@@ -61,10 +62,10 @@ const ResubmissionRequestsPage = () => {
               className="h-11 w-11 rounded-xl bg-white p-2 shadow"
             />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                 Resubmissions
               </p>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
                 {t('resubmissions.title')}
               </h1>
             </div>
@@ -75,7 +76,7 @@ const ResubmissionRequestsPage = () => {
             </span>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+              className="px-4 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('common.logout')}
             </button>
@@ -84,32 +85,15 @@ const ResubmissionRequestsPage = () => {
       </nav>
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50 p-6 shadow-sm">
-          <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-emerald-200/40 blur-2xl" />
-          <div className="absolute -left-12 -bottom-12 h-40 w-40 rounded-full bg-sky-200/40 blur-2xl" />
-          <div className="relative flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">
-              {t('resubmissions.review')}
-            </p>
-            <h2 className="text-3xl font-bold text-slate-900">
-              {t('resubmissions.title')}
-            </h2>
-            <p className="mt-2 text-slate-600">
-              {t('resubmissions.review')}
-            </p>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white/80 px-6 py-4 text-center shadow-sm">
-              <p className="text-2xl font-bold text-slate-900">
-                {requests.length}
-              </p>
-              <p className="text-sm text-slate-600">Total requests</p>
-            </div>
-          </div>
-        </div>
+        <PageSummary title={t('resubmissions.title')} subtitle={t('resubmissions.review')}>
+          <StatGrid columns={2}>
+            <StatCard icon="inbox" tone="sky" label={t('stats.total')} value={requests.length} />
+            <StatCard icon="clock" tone="amber" label={t('stats.pending')} value={requests.filter((r) => r.status === 'PENDING').length} />
+          </StatGrid>
+        </PageSummary>
 
         {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
             {error}
           </div>
         )}
@@ -168,13 +152,13 @@ const ResubmissionRequestsPage = () => {
                   <div className="mt-4 flex flex-col gap-3 sm:flex-row">
                     <button
                       onClick={() => handleDecision(request._id, 'APPROVED')}
-                      className="flex-1 rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700 transition"
+                      className="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 font-semibold text-white hover:bg-emerald-700 transition text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                     >
                       {t('resubmissions.approve')}
                     </button>
                     <button
                       onClick={() => handleDecision(request._id, 'DECLINED')}
-                      className="flex-1 rounded-lg border border-slate-200 bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 transition"
+                      className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 font-semibold text-slate-700 hover:bg-slate-50 transition text-sm disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                     >
                       {t('resubmissions.decline')}
                     </button>

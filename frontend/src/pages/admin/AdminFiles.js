@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import logo from '../../images/image.png';
 import { useI18n } from '../../context/I18nContext';
-import { getLocalStoredFiles, moveStoredFilesToCloudinary } from '../../services/api';
+import { getLocalStoredFiles, moveStoredFilesToCloudinary } from '../../services/api';
+import { PageSummary } from '../../components/PageSummary';
 
 const formatBytes = (bytes) => {
   const size = Number(bytes || 0);
@@ -96,27 +96,15 @@ const AdminFiles = () => {
 
   return (
     <section className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50 p-6 shadow-sm">
-        <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-emerald-200/40 blur-2xl" />
-        <div className="absolute -left-12 -bottom-12 h-40 w-40 rounded-full bg-sky-200/40 blur-2xl" />
-        <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-3">
-              <img src={logo} alt="Sa7a7ly logo" className="h-11 w-11 rounded-xl bg-white p-2 shadow" />
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">Admin</p>
-                <h2 className="text-3xl font-bold text-slate-900">{t('common.files')}</h2>
-              </div>
-            </div>
-            <p className="mt-3 text-slate-700">
-              Review files currently stored on the server and move them to Cloudinary.
-            </p>
-          </div>
-          <div className="flex w-full max-w-md flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+      <PageSummary
+        title={t('common.files')}
+        subtitle={t('stats.filesBody')}
+        actions={
+          <>
             <button
               type="button"
               onClick={fetchFiles}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
               disabled={loading || moving}
             >
               {t('common.refresh')}
@@ -124,14 +112,14 @@ const AdminFiles = () => {
             <button
               type="button"
               onClick={handleMove}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
               disabled={moving || selectedIds.size === 0}
             >
               {moving ? t('common.loading') : 'Move to Cloudinary'}
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {(error || success) && (
         <div className="space-y-3">

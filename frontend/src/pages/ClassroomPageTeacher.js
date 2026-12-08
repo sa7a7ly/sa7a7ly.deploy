@@ -13,8 +13,9 @@ import {
   deleteAssignment,
 } from '../services/api';
 import CreateAssignmentModal from '../components/CreateAssignmentModal';
+import { useI18n } from '../context/I18nContext';
+import { PageSummary, StatGrid, StatCard, CopyStatCard } from '../components/PageSummary';
 import logo from '../images/image.png';
-import { useI18n } from '../context/I18nContext';
 
 const REPORT_FETCH_LIMIT = 100;
 const REPORT_CHART_WIDTH = 150;
@@ -656,7 +657,7 @@ const ClassroomPageTeacher = () => {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <nav className="bg-white shadow-sm">
+      <nav className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <button
@@ -667,15 +668,15 @@ const ClassroomPageTeacher = () => {
                     : '/teacher-dashboard'
                 )
               }
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               ← {t('common.back')}
             </button>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                 Sa7a7ly
               </p>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
                 {t('common.classroom')}
               </h1>
             </div>
@@ -686,7 +687,7 @@ const ClassroomPageTeacher = () => {
             </span>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+              className="px-4 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('common.logout')}
             </button>
@@ -702,99 +703,38 @@ const ClassroomPageTeacher = () => {
               : t('subscription.inactive')}
           </div>
         )}
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50 p-6 shadow-sm">
-          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-200/40 blur-2xl" />
-          <div className="absolute -left-12 -bottom-12 h-44 w-44 rounded-full bg-sky-200/40 blur-2xl" />
-          <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-2xl">
-              <div className="flex items-center gap-3">
-                <img
-                  src={logo}
-                  alt="Sa7a7ly logo"
-                  className="h-12 w-12 rounded-xl bg-white p-2 shadow"
-                />
-                <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">
-                    {t('classroom.classroomTools')}
-                  </p>
-                  <h2 className="text-3xl font-bold text-slate-900 md:text-4xl">
-                    {t('classroom.manageAssignments')}
-                  </h2>
-                </div>
-              </div>
-              <p className="mt-4 text-base leading-relaxed text-slate-700">
-                {t('classroom.teacherHubBody')}
-              </p>
-            </div>
-            <div className="grid w-full max-w-sm grid-cols-2 gap-4 text-center">
-              <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                <p className="text-2xl font-bold text-slate-900">
-                  {students.length}
-                </p>
-                <p className="text-sm text-slate-600">Students</p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                <p className="text-2xl font-bold text-slate-900">{t('classroom.share')}</p>
-                <p className="text-sm text-slate-600">{t('classroom.joinCode')}</p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                <p className="text-2xl font-bold text-slate-900">{t('classroom.quick')}</p>
-                <p className="text-sm text-slate-600">{t('classroom.createTasks')}</p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                <p className="text-2xl font-bold text-slate-900">{t('classroom.track')}</p>
-                <p className="text-sm text-slate-600">{t('studentDashboard.progress')}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <PageSummary title={classroom?.name || t('common.classroom')} subtitle={t('classroom.teacherHubBody')}>
+          <StatGrid>
+            <StatCard icon="users" tone="sky" label={t('stats.students')} value={students.length} />
+            <StatCard icon="file" tone="emerald" label={t('common.assignments')} value={assignments.length} />
+            <CopyStatCard label={t('teacher.joinCode')} code={joinCode || ''} copyLabel={t('teacher.copyCode')} copiedLabel={t('teacher.copied')} />
+          </StatGrid>
+        </PageSummary>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_2fr]">
-          <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
-              {t('classroom.joinCode')}
-            </p>
-            <p className="mt-2 text-3xl font-mono font-bold text-emerald-700">
-              {joinCode}
-            </p>
-            <p className="mt-3 text-sm text-slate-600">
-              {t('classroom.shareCode')}
-            </p>
-            <button
-              type="button"
-              className="mt-4 w-full rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              onClick={() => navigator.clipboard?.writeText(joinCode)}
-            >
-              {t('classroom.joinCode')}
-            </button>
-          </section>
-
+        <div className="grid grid-cols-1 gap-6">
           <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
-                  {t('common.assignments')}
-                </p>
-                <h2 className="text-2xl font-bold text-slate-900">
+                <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
                   {t('classroom.manageAssignments')}
                 </h2>
               </div>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <button
                   onClick={() => navigate(`/classroom/${classroomId}/submissions`)}
-                  className="px-5 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 transition font-semibold"
+                  className="px-5 py-2.5 bg-white text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                 >
                   {t('common.submissions')}
                 </button>
                 <button
                   onClick={() => navigate(`/classroom/${classroomId}/grade-on-behalf`)}
-                  className="px-5 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 transition font-semibold"
+                  className="px-5 py-2.5 bg-white text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                 >
                   {t('common.gradeOnBehalf')}
                 </button>
                 <button
                   onClick={() => setShowModal(true)}
-                  className="px-5 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition font-semibold"
+                  className="px-5 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                   disabled={!canManage}
                 >
                   {t('classroom.createAssignment')}
@@ -803,7 +743,7 @@ const ClassroomPageTeacher = () => {
             </div>
 
         {actionError && (
-          <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {actionError}
           </div>
         )}
@@ -817,7 +757,7 @@ const ClassroomPageTeacher = () => {
             <p className="text-slate-600 mb-4">{t('classroom.noAssignmentsTeacher')}</p>
             <button
               onClick={() => setShowModal(true)}
-              className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition"
+              className="px-4 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('classroom.createFirstAssignment')}
             </button>
@@ -836,7 +776,7 @@ const ClassroomPageTeacher = () => {
                         type="text"
                         value={editingTitle}
                         onChange={(e) => setEditingTitle(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        className="w-full text-base font-semibold rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
                       />
                     </div>
                   ) : (
@@ -861,14 +801,14 @@ const ClassroomPageTeacher = () => {
                           type="button"
                           onClick={() => saveTitle(assignment._id)}
                           disabled={savingAssignmentId === assignment._id}
-                          className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                          className="rounded-xl bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 transition shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                         >
                           {savingAssignmentId === assignment._id ? t('common.loading') : t('common.update')}
                         </button>
                         <button
                           type="button"
                           onClick={cancelEditTitle}
-                          className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                          className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                         >
                           Cancel
                         </button>
@@ -877,7 +817,7 @@ const ClassroomPageTeacher = () => {
                       <button
                         type="button"
                         onClick={() => startEditTitle(assignment)}
-                        className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                        className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                       >
                         Edit title
                       </button>
@@ -886,7 +826,7 @@ const ClassroomPageTeacher = () => {
                       type="button"
                       onClick={() => handleDeleteAssignment(assignment)}
                       disabled={deletingAssignmentId === assignment._id}
-                      className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                      className="rounded-xl border border-red-200 px-3 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                     >
                       {deletingAssignmentId === assignment._id ? t('common.loading') : 'Delete'}
                     </button>
@@ -894,7 +834,7 @@ const ClassroomPageTeacher = () => {
                       type="button"
                       onClick={() => handleExportAssignmentReport(assignment)}
                       disabled={exportingAssignmentId === assignment._id}
-                      className="rounded-lg border border-emerald-200 px-3 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+                      className="rounded-xl border border-emerald-200 px-3 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                     >
                       {exportingAssignmentId === assignment._id
                         ? t('common.loading')
@@ -912,10 +852,7 @@ const ClassroomPageTeacher = () => {
         <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
-                {t('classroom.studentsTitle')}
-              </p>
-              <h2 className="text-2xl font-bold text-slate-900">
+              <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
                 {students.length} Students
               </h2>
             </div>
@@ -925,12 +862,12 @@ const ClassroomPageTeacher = () => {
                 value={studentSearch}
                 onChange={(e) => setStudentSearch(e.target.value)}
                 placeholder={t('classroom.searchStudents')}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="rounded-xl border border-slate-200 px-4 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
               <button
                 type="button"
                 onClick={fetchStudents}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
               >
                 {t('common.refresh')}
               </button>
@@ -938,13 +875,13 @@ const ClassroomPageTeacher = () => {
           </div>
 
           {studentActionMessage && (
-            <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+            <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
               {studentActionMessage}
             </div>
           )}
 
           {studentsError && (
-            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               {studentsError}
             </div>
           )}
@@ -964,10 +901,10 @@ const ClassroomPageTeacher = () => {
               <table className="min-w-full border border-slate-200 text-sm">
                 <thead className="bg-slate-50">
                   <tr>
-                    <th className="px-3 py-2 text-left font-semibold text-slate-700">Name</th>
-                    <th className="px-3 py-2 text-left font-semibold text-slate-700">Email</th>
-                    <th className="px-3 py-2 text-left font-semibold text-slate-700">Role</th>
-                    <th className="px-3 py-2 text-left font-semibold text-slate-700">
+                    <th className="px-3 py-2 text-start font-semibold text-slate-700">Name</th>
+                    <th className="px-3 py-2 text-start font-semibold text-slate-700">Email</th>
+                    <th className="px-3 py-2 text-start font-semibold text-slate-700">Role</th>
+                    <th className="px-3 py-2 text-start font-semibold text-slate-700">
                       {t('common.actions')}
                     </th>
                   </tr>
@@ -983,7 +920,7 @@ const ClassroomPageTeacher = () => {
                           type="button"
                           onClick={() => handleRemoveStudent(student)}
                           disabled={removingStudentId === student._id}
-                          className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                          className="rounded-xl border border-red-200 px-3 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                         >
                           {removingStudentId === student._id
                             ? t('common.loading')

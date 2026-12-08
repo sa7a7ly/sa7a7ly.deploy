@@ -16,10 +16,10 @@ const ForgotPasswordPage = () => {
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const getInputClassName = (hasError) =>
-    `w-full px-4 py-2 border rounded-lg transition focus:outline-none focus:ring-2 ${
+    `w-full rounded-xl border bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:outline-none focus:ring-4 ${
       hasError
-        ? 'border-red-400 bg-red-50/70 focus:ring-red-500'
-        : 'border-slate-300 focus:ring-emerald-500'
+        ? 'border-red-400 bg-red-50/60 focus:border-red-500 focus:ring-red-500/15'
+        : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/15'
     }`;
 
   const validateForm = () => {
@@ -58,6 +58,11 @@ const ForgotPasswordPage = () => {
       const status = Number(err?.response?.status);
       const serverMessage = err?.response?.data?.message;
 
+      if (!err?.response || (!serverMessage && [404, 502, 503, 504].includes(status))) {
+        setError(t('authErrors.network'));
+        return;
+      }
+
       if (status === 404) {
         setFieldErrors((prev) => ({
           ...prev,
@@ -82,8 +87,8 @@ const ForgotPasswordPage = () => {
             <div className="flex items-center gap-3">
               <img src={logo} alt="Sa7a7ly logo" className="h-12 w-12 rounded-xl bg-white/10 p-2" />
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-200">Sa7a7ly</p>
-                <h1 className="text-3xl font-bold">{t('auth.forgotPasswordTitle')}</h1>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">Sa7a7ly</p>
+                <h1 className="text-3xl font-bold tracking-tight">{t('auth.forgotPasswordTitle')}</h1>
               </div>
             </div>
             <p className="mt-6 text-sm text-emerald-100/90">{t('auth.forgotPasswordHelp')}</p>
@@ -92,7 +97,7 @@ const ForgotPasswordPage = () => {
         </div>
 
         <div className="p-8 sm:p-10">
-          <h2 className="mt-2 text-2xl font-bold text-slate-900">{t('auth.forgotPasswordTitle')}</h2>
+          <h2 className="mt-2 text-2xl font-bold text-slate-900 tracking-tight">{t('auth.forgotPasswordTitle')}</h2>
           <p className="mt-2 text-sm text-slate-600">{t('auth.forgotPasswordHelp')}</p>
 
           {formNotice && (
@@ -118,7 +123,7 @@ const ForgotPasswordPage = () => {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
             <div>
-              <label className="block text-slate-700 font-semibold mb-2">
+              <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                 {t('common.email')} <span className="text-red-500">*</span>
               </label>
               <input
@@ -156,7 +161,7 @@ const ForgotPasswordPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 transition disabled:opacity-50"
+              className="w-full px-4 py-2.5 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition disabled:opacity-50 text-sm shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {loading ? t('common.loading') : t('auth.sendResetLink')}
             </button>

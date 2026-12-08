@@ -9,10 +9,11 @@ import {
   createResubmissionRequest,
 } from '../services/api';
 import { jsPDF } from 'jspdf';
-import logo from '../images/image.png';
 import arabicEssayPdfLogo from '../images/ms_Eman_logo.jpeg';
 import { useI18n } from '../context/I18nContext';
-import { drawFeedbackTextToPdf, prepareFeedbackForPdf } from '../utils/feedbackPdf';
+import { drawFeedbackTextToPdf, prepareFeedbackForPdf } from '../utils/feedbackPdf';
+import { PageSummary } from '../components/PageSummary';
+import logo from '../images/image.png';
 
 const MAX_SUBMISSION_PDF_SIZE_BYTES = 10 * 1024 * 1024;
 
@@ -985,7 +986,7 @@ const SubmitAssignmentPage = () => {
               <span className="text-2xl animate-pulse">AI</span>
             </div>
 
-            <h3 className="text-center text-2xl font-bold text-slate-900">
+            <h3 className="text-center text-2xl font-bold text-slate-900 tracking-tight">
               Submitting your assignment
             </h3>
             <p className="mt-2 text-center text-sm text-slate-600">
@@ -1004,7 +1005,7 @@ const SubmitAssignmentPage = () => {
                   <button
                     type="button"
                     onClick={() => setGameMode('catch')}
-                    className={`rounded-lg px-3 py-1 text-xs font-semibold ${
+                    className={`rounded-xl px-3 py-1 text-xs font-semibold ${
                       gameMode === 'catch'
                         ? 'bg-emerald-600 text-white'
                         : 'bg-white text-slate-700 border border-slate-200'
@@ -1015,7 +1016,7 @@ const SubmitAssignmentPage = () => {
                   <button
                     type="button"
                     onClick={() => setGameMode('math')}
-                    className={`rounded-lg px-3 py-1 text-xs font-semibold ${
+                    className={`rounded-xl px-3 py-1 text-xs font-semibold ${
                       gameMode === 'math'
                         ? 'bg-sky-600 text-white'
                         : 'bg-white text-slate-700 border border-slate-200'
@@ -1026,7 +1027,7 @@ const SubmitAssignmentPage = () => {
                   <button
                     type="button"
                     onClick={() => setGameMode('xo')}
-                    className={`rounded-lg px-3 py-1 text-xs font-semibold ${
+                    className={`rounded-xl px-3 py-1 text-xs font-semibold ${
                       gameMode === 'xo'
                         ? 'bg-amber-600 text-white'
                         : 'bg-white text-slate-700 border border-slate-200'
@@ -1037,7 +1038,7 @@ const SubmitAssignmentPage = () => {
                   <button
                     type="button"
                     onClick={() => setGameMode('reaction')}
-                    className={`rounded-lg px-3 py-1 text-xs font-semibold ${
+                    className={`rounded-xl px-3 py-1 text-xs font-semibold ${
                       gameMode === 'reaction'
                         ? 'bg-rose-600 text-white'
                         : 'bg-white text-slate-700 border border-slate-200'
@@ -1081,12 +1082,12 @@ const SubmitAssignmentPage = () => {
                       type="number"
                       value={quizAnswer}
                       onChange={(e) => setQuizAnswer(e.target.value)}
-                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                       placeholder="Your answer"
                     />
                     <button
                       type="submit"
-                      className="rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-700"
+                      className="rounded-xl bg-sky-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 transition disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                     >
                       Check
                     </button>
@@ -1111,7 +1112,7 @@ const SubmitAssignmentPage = () => {
                         key={idx}
                         type="button"
                         onClick={() => handleXoMove(idx)}
-                        className="h-12 rounded-lg border border-slate-200 text-lg font-bold text-slate-800 hover:bg-slate-50"
+                        className="h-12 rounded-xl border border-slate-200 text-lg font-bold text-slate-800 hover:bg-slate-50"
                       >
                         {cell || ''}
                       </button>
@@ -1155,25 +1156,25 @@ const SubmitAssignmentPage = () => {
   if (isBeingGraded) {
     return (
       <div className="min-h-screen bg-slate-50">
-        <nav className="bg-white shadow-sm">
+        <nav className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
           <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => navigate(-1)}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
               >
                 ← {t('common.back')}
               </button>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                   Sa7a7ly
                 </p>
-                <h1 className="text-2xl font-bold text-slate-900">{t('submit.submitTitle')}</h1>
+                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{t('submit.submitTitle')}</h1>
               </div>
             </div>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+              className="px-4 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('common.logout')}
             </button>
@@ -1182,8 +1183,6 @@ const SubmitAssignmentPage = () => {
 
         <div className="mx-auto flex min-h-[70vh] w-full max-w-4xl items-center justify-center px-4 py-10">
           <div className="relative w-full overflow-hidden rounded-3xl border border-emerald-100 bg-gradient-to-br from-white via-emerald-50/60 to-sky-50 p-8 shadow-sm sm:p-10">
-            <div className="absolute -right-14 -top-14 h-44 w-44 rounded-full bg-emerald-200/40 blur-3xl" />
-            <div className="absolute -left-20 -bottom-20 h-56 w-56 rounded-full bg-sky-200/40 blur-3xl" />
             <div className="relative">
               <div className="mb-5 inline-flex items-center rounded-full border border-emerald-200 bg-emerald-100 px-4 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-800">
                 {t('submit.processingBadge')}
@@ -1191,7 +1190,7 @@ const SubmitAssignmentPage = () => {
               <div className="mb-6 flex items-center gap-4">
                 <div className="h-11 w-11 animate-spin rounded-full border-4 border-slate-200 border-t-emerald-600" />
                 <div>
-                  <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+                  <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl tracking-tight">
                     {visibilityPolicy === 'AFTER_REVIEW'
                       ? t('submit.processingTitleAfterReview')
                       : t('submit.processingTitle')}
@@ -1253,25 +1252,25 @@ const SubmitAssignmentPage = () => {
   if (isFailed) {
     return (
       <div className="min-h-screen bg-slate-50">
-        <nav className="bg-white shadow-sm">
+        <nav className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
           <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => navigate(-1)}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
               >
                 ← {t('common.back')}
               </button>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                   Sa7a7ly
                 </p>
-                <h1 className="text-2xl font-bold text-slate-900">{t('submit.submitTitle')}</h1>
+                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{t('submit.submitTitle')}</h1>
               </div>
             </div>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+              className="px-4 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('common.logout')}
             </button>
@@ -1290,25 +1289,25 @@ const SubmitAssignmentPage = () => {
   if (doneButHidden) {
     return (
       <div className="min-h-screen bg-slate-50">
-        <nav className="bg-white shadow-sm">
+        <nav className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
           <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => navigate(-1)}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
               >
                 ← {t('common.back')}
               </button>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                   Sa7a7ly
                 </p>
-                <h1 className="text-2xl font-bold text-slate-900">{t('submit.resultTitle')}</h1>
+                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{t('submit.resultTitle')}</h1>
               </div>
             </div>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+              className="px-4 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('common.logout')}
             </button>
@@ -1322,7 +1321,7 @@ const SubmitAssignmentPage = () => {
                 <div className="inline-flex items-center rounded-full border border-amber-200 bg-amber-100 px-4 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-amber-800">
                   Grade Ready
                 </div>
-                <h2 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl">
+                <h2 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl tracking-tight">
                   Your submission is graded
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-slate-700">
@@ -1360,7 +1359,7 @@ const SubmitAssignmentPage = () => {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button
                 onClick={() => navigate(-1)}
-                className="rounded-lg bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
               >
                 {t('common.back')}
               </button>
@@ -1375,27 +1374,27 @@ const SubmitAssignmentPage = () => {
     return (
       <div className="min-h-screen bg-slate-50">
         {gradingOverlay}
-        <nav className="bg-white shadow-sm">
+        <nav className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
           <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => navigate(-1)}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
               >
                 ← {t('common.back')}
               </button>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                   Sa7a7ly
                 </p>
-                <h1 className="text-2xl font-bold text-slate-900">
+                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
                   {t('submit.resultTitle')}
                 </h1>
               </div>
             </div>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+              className="px-4 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('common.logout')}
             </button>
@@ -1411,7 +1410,7 @@ const SubmitAssignmentPage = () => {
                     <p className="text-xs font-semibold uppercase tracking-[0.28em] text-emerald-200">
                       Sa7a7ly
                     </p>
-                    <h2 className="mt-3 text-3xl font-bold">
+                    <h2 className="mt-3 text-3xl font-bold tracking-tight">
                       {assignment?.title || t('submit.resultTitle')}
                     </h2>
                     <p className="mt-2 text-sm leading-6 text-slate-200">
@@ -1422,7 +1421,7 @@ const SubmitAssignmentPage = () => {
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-100">
                       {t('submit.grade')}
                     </p>
-                    <p className="mt-2 text-3xl font-bold text-white">
+                    <p className="mt-2 text-3xl font-bold text-white tracking-tight">
                       {result.grade}
                       {assignment?.totalPoints != null ? ` / ${assignment.totalPoints}` : ''}
                     </p>
@@ -1506,20 +1505,20 @@ const SubmitAssignmentPage = () => {
                             setResult(null);
                             setInfoMessage('');
                           }}
-                          className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-left font-semibold text-slate-700 transition hover:bg-slate-50"
+                          className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-start font-semibold text-slate-700 transition hover:bg-slate-50 text-sm disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                         >
                           {t('submit.submitNewVersion')}
                         </button>
                       )}
                     <button
                       onClick={handleDownloadFeedback}
-                      className="rounded-xl bg-slate-900 px-4 py-3 text-left font-semibold text-white transition hover:bg-slate-800"
+                      className="rounded-xl bg-slate-900 px-4 py-3 text-start font-semibold text-white transition hover:bg-slate-800 text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                     >
                       {t('common.downloadPdf')}
                     </button>
                     <button
                       onClick={() => navigate(-1)}
-                      className="rounded-xl bg-emerald-600 px-4 py-3 text-left font-semibold text-white transition hover:bg-emerald-700"
+                      className="rounded-xl bg-emerald-600 px-4 py-3 text-start font-semibold text-white transition hover:bg-emerald-700 text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                     >
                       {t('common.back')}
                     </button>
@@ -1544,18 +1543,18 @@ const SubmitAssignmentPage = () => {
                         if (resubmitError) setResubmitError('');
                       }}
                       rows={4}
-                      className="mt-3 w-full rounded-lg border border-slate-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="mt-3 w-full text-sm rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
                       placeholder={t('submit.requestReasonPlaceholder')}
                     />
                     {resubmitError && (
-                      <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                      <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                         {resubmitError}
                       </div>
                     )}
                     <button
                       onClick={handleRequestResubmission}
                       disabled={requestingResubmit}
-                      className="mt-4 w-full rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+                      className="mt-4 w-full rounded-xl bg-slate-900 px-4 py-2.5 font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50 text-sm shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                     >
                       {requestingResubmit ? t('common.loading') : t('submit.requestResubmit')}
                     </button>
@@ -1597,7 +1596,7 @@ const SubmitAssignmentPage = () => {
                     Mistakes
                   </p>
                   {feedbackSections.mistakes.length > 0 ? (
-                    <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-700">
+                    <ul className="mt-3 list-disc space-y-2 ps-5 text-sm leading-6 text-slate-700">
                       {feedbackSections.mistakes.map((item, idx) => (
                         <li key={`${idx}-${item}`}>{item}</li>
                       ))}
@@ -1614,7 +1613,7 @@ const SubmitAssignmentPage = () => {
                     Improvement Advice
                   </p>
                   {feedbackSections.improvements.length > 0 ? (
-                    <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-700">
+                    <ul className="mt-3 list-disc space-y-2 ps-5 text-sm leading-6 text-slate-700">
                       {feedbackSections.improvements.map((item, idx) => (
                         <li key={`${idx}-${item}`}>{item}</li>
                       ))}
@@ -1636,27 +1635,27 @@ const SubmitAssignmentPage = () => {
   return (
     <div className="min-h-screen bg-slate-50">
       {gradingOverlay}
-      <nav className="bg-white shadow-sm">
+      <nav className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate(-1)}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               ← {t('common.back')}
             </button>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                 Sa7a7ly
               </p>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
                 {t('submit.submitTitle')}
               </h1>
             </div>
           </div>
           <button
             onClick={handleLogout}
-            className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+            className="px-4 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
           >
             {t('common.logout')}
           </button>
@@ -1664,28 +1663,7 @@ const SubmitAssignmentPage = () => {
       </nav>
 
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-8">
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50 p-6 shadow-sm">
-          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-200/40 blur-2xl" />
-          <div className="absolute -left-12 -bottom-12 h-44 w-44 rounded-full bg-sky-200/40 blur-2xl" />
-          <div className="relative flex items-center gap-4">
-            <img
-              src={logo}
-              alt="Sa7a7ly logo"
-              className="h-12 w-12 rounded-xl bg-white p-2 shadow"
-            />
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">
-                {t('classroom.submitAssignment')}
-              </p>
-              <h2 className="text-3xl font-bold text-slate-900 md:text-4xl">
-                {t('submit.submitTitle')}
-              </h2>
-              <p className="mt-2 text-slate-600">
-                {t('landing.supportBody')}
-              </p>
-            </div>
-          </div>
-        </div>
+        <PageSummary title={t('submit.submitTitle')} subtitle={t('landing.supportBody')} />
 
         {assignment && (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-700">
@@ -1709,10 +1687,10 @@ const SubmitAssignmentPage = () => {
                 REVIEW
               </div>
               <div className="flex-1">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                   {t('submit.waitingReviewTitle')}
                 </p>
-                <h3 className="mt-1 text-2xl font-bold text-slate-900">
+                <h3 className="mt-1 text-2xl font-bold text-slate-900 tracking-tight">
                   {t('submit.resultHiddenUntilReview')}
                 </h3>
                 <p className="mt-3 text-sm leading-6 text-slate-700">
@@ -1827,7 +1805,7 @@ const SubmitAssignmentPage = () => {
             <button
               type="submit"
               disabled={loading || !pdf || !canSubmit}
-              className="w-full mt-8 px-4 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-semibold disabled:opacity-50"
+              className="w-full mt-8 px-4 py-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition font-semibold disabled:opacity-50 text-sm shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {loading ? t('common.loading') : t('submit.submitTitle')}
             </button>

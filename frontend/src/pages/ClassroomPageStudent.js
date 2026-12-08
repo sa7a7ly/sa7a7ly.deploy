@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getAssignments } from '../services/api';
-import logo from '../images/image.png';
-import { useI18n } from '../context/I18nContext';
+import { useI18n } from '../context/I18nContext';
+import { PageSummary, StatGrid, StatCard } from '../components/PageSummary';
 
 const ClassroomPageStudent = () => {
   const { classroomId } = useParams();
@@ -74,20 +74,20 @@ const ClassroomPageStudent = () => {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <nav className="bg-white shadow-sm">
+      <nav className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/student-dashboard')}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               ← {t('common.back')}
             </button>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                 Sa7a7ly
               </p>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
                 {t('common.classroom')}
               </h1>
             </div>
@@ -98,7 +98,7 @@ const ClassroomPageStudent = () => {
             </span>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+              className="px-4 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
             >
               {t('common.logout')}
             </button>
@@ -107,52 +107,13 @@ const ClassroomPageStudent = () => {
       </nav>
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50 p-6 shadow-sm">
-          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-200/40 blur-2xl" />
-          <div className="absolute -left-12 -bottom-12 h-44 w-44 rounded-full bg-sky-200/40 blur-2xl" />
-          <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-2xl">
-              <div className="flex items-center gap-3">
-                <img
-                  src={logo}
-                  alt="Sa7a7ly logo"
-                  className="h-12 w-12 rounded-xl bg-white p-2 shadow"
-                />
-                <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">
-                    {t('classroom.classroomHub')}
-                  </p>
-                  <h2 className="text-3xl font-bold text-slate-900 md:text-4xl">
-                    {t('classroom.stayOnTop')}
-                  </h2>
-                </div>
-              </div>
-              <p className="mt-4 text-base leading-relaxed text-slate-700">
-                {t('classroom.studentHubBody')}
-              </p>
-            </div>
-            <div className="grid w-full max-w-sm grid-cols-2 gap-4 text-center">
-              <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                <p className="text-2xl font-bold text-slate-900">
-                  {assignments.length}
-                </p>
-                <p className="text-sm text-slate-600">{t('common.assignments')}</p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                <p className="text-2xl font-bold text-slate-900">{t('classroom.submit')}</p>
-                <p className="text-sm text-slate-600">{t('classroom.inOneClick')}</p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                <p className="text-2xl font-bold text-slate-900">{t('classroom.track')}</p>
-                <p className="text-sm text-slate-600">{t('classroom.yourPoints')}</p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                <p className="text-2xl font-bold text-slate-900">{t('classroom.clear')}</p>
-                <p className="text-sm text-slate-600">{t('classroom.nextSteps')}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <PageSummary title={t('common.assignments')} subtitle={t('classroom.studentHubBody')}>
+          <StatGrid>
+            <StatCard icon="file" tone="emerald" label={t('stats.total')} value={assignments.length} />
+            <StatCard icon="clock" tone="sky" label={t('stats.open')} value={assignments.filter((a) => !a.dueDate || new Date(a.dueDate).getTime() > Date.now()).length} />
+            <StatCard wide icon="inbox" tone="amber" label={t('stats.closed')} value={assignments.filter((a) => a.dueDate && new Date(a.dueDate).getTime() <= Date.now()).length} />
+          </StatGrid>
+        </PageSummary>
 
         {loading ? (
           <div className="text-center py-10">
@@ -168,7 +129,7 @@ const ClassroomPageStudent = () => {
         ) : (
           <div className="space-y-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="text-2xl font-bold text-slate-900">
+              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
                 {t('common.assignments')}
               </h2>
               <span className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-600">
@@ -200,7 +161,7 @@ const ClassroomPageStudent = () => {
                     onClick={() =>
                       navigate(`/submit-assignment/${assignment._id}`)
                     }
-                    className="mt-5 w-full rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white transition hover:bg-emerald-700"
+                    className="mt-5 w-full rounded-xl bg-emerald-600 px-4 py-2.5 font-semibold text-white transition hover:bg-emerald-700 text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
                   >
                     {t('classroom.submitAssignment')}
                   </button>
