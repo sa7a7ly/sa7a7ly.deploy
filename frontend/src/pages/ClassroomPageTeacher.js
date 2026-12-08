@@ -11,8 +11,10 @@ import {
   removeClassroomStudent,
   updateAssignment,
   deleteAssignment,
+  syncGoogleClassroomSubmissions,
 } from '../services/api';
 import CreateAssignmentModal from '../components/CreateAssignmentModal';
+import GoogleClassroomImportModal from '../components/GoogleClassroomImportModal';
 import { useI18n } from '../context/I18nContext';
 import { PageSummary, StatGrid, StatCard, CopyStatCard } from '../components/PageSummary';
 import logo from '../images/image.png';
@@ -77,6 +79,10 @@ const ClassroomPageTeacher = () => {
   const [deletingAssignmentId, setDeletingAssignmentId] = useState('');
   const [exportingAssignmentId, setExportingAssignmentId] = useState('');
   const [removingStudentId, setRemovingStudentId] = useState('');
+  const [showGoogleImport, setShowGoogleImport] = useState(false);
+  const [syncingAssignmentId, setSyncingAssignmentId] = useState('');
+  const [syncResults, setSyncResults] = useState({});
+  const isClassroomTeacher = user?.role === 'TEACHER';
 
   useEffect(() => {
     fetchClassroom();
@@ -155,6 +161,41 @@ const ClassroomPageTeacher = () => {
       console.error('Failed to create assignment:', err);
       setActionError(err.response?.data?.message || 'Failed to create assignment.');
       throw err;
+    }
+  };
+
+  const handleSyncGoogleSubmissions = async (assignment) => {
+    try {
+      setSyncingAssignmentId(assignment._id);
+      setSyncResults((prev) => ({ ...prev, [assignment._id]: null }));
+      const { data } = await syncGoogleClassroomSubmissions(assignment._id);
+      const lines = [
+        t('googleClassroom.syncResult')
+          .replace('{imported}', data.imported)
+          .replace('{skipped}', (data.alreadyImported || 0) + (data.alreadySubmittedHere || 0)),
+      ];
+      const problemCount = (data.noPdf || 0) + (data.failed || 0);
+      if (problemCount > 0) {
+        const names = (data.problems || []).map((item) => item.student).slice(0, 5).join(', ');
+        lines.push(t('googleClassroom.syncProblems').replace('{count}', problemCount).replace('{names}', names));
+      }
+      if (data.quotaReached > 0) {
+        lines.push(t('googleClassroom.syncQuota').replace('{count}', data.quotaReached));
+      }
+      setSyncResults((prev) => ({
+        ...prev,
+        [assignment._id]: { tone: problemCount > 0 || data.quotaReached > 0 ? 'amber' : 'emerald', lines },
+      }));
+    } catch (err) {
+      setSyncResults((prev) => ({
+        ...prev,
+        [assignment._id]: {
+          tone: 'red',
+          lines: [err.response?.data?.message || t('googleClassroom.syncFailed')],
+        },
+      }));
+    } finally {
+      setSyncingAssignmentId('');
     }
   };
 
@@ -732,6 +773,18 @@ const ClassroomPageTeacher = () => {
                 >
                   {t('common.gradeOnBehalf')}
                 </button>
+                {isClassroomTeacher && (
+                  <button
+                    onClick={() => setShowGoogleImport(true)}
+                    disabled={!canManage}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
+                  >
+                    <svg className="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                      <path d="M12 4v11m0 0-4-4m4 4 4-4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    {t('googleClassroom.importButton')}
+                  </button>
+                )}
                 <button
                   onClick={() => setShowModal(true)}
                   className="px-5 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
@@ -788,6 +841,23 @@ const ClassroomPageTeacher = () => {
                     {assignment.totalPoints} {t('common.points')}
                   </span>
                 </div>
+                {assignment.googleClassroom?.courseWorkId && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-full bg-sky-50 px-2.5 py-1 font-semibold text-sky-700 ring-1 ring-inset ring-sky-100">
+                      {t('googleClassroom.badge')}
+                    </span>
+                    {assignment.googleClassroom.alternateLink && (
+                      <a
+                        href={assignment.googleClassroom.alternateLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-slate-600 underline-offset-2 hover:underline"
+                      >
+                        {t('googleClassroom.openInClassroom')}
+                      </a>
+                    )}
+                  </div>
+                )}
                 <p className="mt-2 text-slate-600">{assignment.description}</p>
                 <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
                   <p>{t('common.due')}: {formatDateTime(assignment.dueDate)}</p>
@@ -840,6 +910,33 @@ const ClassroomPageTeacher = () => {
                         ? t('common.loading')
                         : 'Export PDF report'}
                     </button>
+                    {isClassroomTeacher && assignment.googleClassroom?.courseWorkId && (
+                      <button
+                        type="button"
+                        onClick={() => handleSyncGoogleSubmissions(assignment)}
+                        disabled={syncingAssignmentId === assignment._id}
+                        className="rounded-xl border border-sky-200 px-3 py-2.5 text-sm font-semibold text-sky-700 hover:bg-sky-50 disabled:opacity-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-2"
+                      >
+                        {syncingAssignmentId === assignment._id
+                          ? t('googleClassroom.syncing')
+                          : t('googleClassroom.syncSubmissions')}
+                      </button>
+                    )}
+                  </div>
+                )}
+                {syncResults[assignment._id] && (
+                  <div
+                    className={`mt-3 space-y-1 rounded-xl border px-3 py-2 text-sm ${
+                      syncResults[assignment._id].tone === 'red'
+                        ? 'border-red-200 bg-red-50 text-red-700'
+                        : syncResults[assignment._id].tone === 'amber'
+                        ? 'border-amber-200 bg-amber-50 text-amber-900'
+                        : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    }`}
+                  >
+                    {syncResults[assignment._id].lines.map((line) => (
+                      <p key={line}>{line}</p>
+                    ))}
                   </div>
                 )}
               </div>
@@ -942,6 +1039,18 @@ const ClassroomPageTeacher = () => {
           userId={user._id}
           onClose={() => setShowModal(false)}
           onCreate={handleCreateAssignment}
+        />
+      )}
+
+      {showGoogleImport && (
+        <GoogleClassroomImportModal
+          classroomId={classroomId}
+          linkedCourseId={classroom?.googleCourseId || ''}
+          onClose={() => setShowGoogleImport(false)}
+          onImported={() => {
+            fetchAssignments();
+            fetchClassroom();
+          }}
         />
       )}
     </div>

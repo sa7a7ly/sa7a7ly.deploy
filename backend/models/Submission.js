@@ -69,6 +69,16 @@ const submissionSchema = new mongoose.Schema(
       type: String,
       default: "QUEUED"
     },
+    // Set when the submission was pulled from Google Classroom.
+    googleClassroom: {
+      type: {
+        submissionId: String,
+        userId: String,
+        email: String,
+        late: Boolean,
+      },
+      default: undefined,
+    },
   },
   {
     timestamps: { createdAt: 'submittedAt', updatedAt: false },
@@ -78,5 +88,6 @@ const submissionSchema = new mongoose.Schema(
 
 submissionSchema.index({ assignmentId: 1 });
 submissionSchema.index({ studentId: 1 });
+submissionSchema.index({ assignmentId: 1, 'googleClassroom.submissionId': 1 });
 
 module.exports = mongoose.model('Submission', submissionSchema);

@@ -11,6 +11,7 @@ const assignmentRoutes = require('./routes/assignmentRoutes');
 const submissionRoutes = require('./routes/submissionRoutes');
 const resubmissionRoutes = require('./routes/resubmissionRoutes');
 const adminFileRoutes = require('./routes/adminFileRoutes');
+const googleClassroomRoutes = require('./routes/googleClassroomRoutes');
 
 const app = express();
 
@@ -36,6 +37,7 @@ app.use('/api/assignments', assignmentRoutes);
 app.use('/api/submissions', submissionRoutes);
 app.use('/api/resubmissions', resubmissionRoutes);
 app.use('/api/admin/files', adminFileRoutes);
+app.use('/api/google-classroom', googleClassroomRoutes);
 
 const PORT = process.env.PORT || 5000;
 

@@ -8,10 +8,10 @@ import {
   getSubmissionById,
   createResubmissionRequest,
 } from '../services/api';
-import { jsPDF } from 'jspdf';
 import arabicEssayPdfLogo from '../images/ms_Eman_logo.jpeg';
 import { useI18n } from '../context/I18nContext';
-import { drawFeedbackTextToPdf, prepareFeedbackForPdf } from '../utils/feedbackPdf';
+import { prepareFeedbackForPdf } from '../utils/feedbackPdf';
+import { downloadFeedbackReport } from '../utils/feedbackReport';
 import { PageSummary } from '../components/PageSummary';
 import logo from '../images/image.png';
 
@@ -180,7 +180,7 @@ const SubmitAssignmentPage = () => {
   const [reactionMessage, setReactionMessage] = useState('Press start');
   const fileInputRef = useRef(null);
   const reactionTimeoutRef = useRef(null);
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
 
   const getPdfLogoByProfile = (gradingProfile) =>
     String(gradingProfile || '').toUpperCase() === 'ARABIC_ESSAY'
@@ -628,212 +628,25 @@ const SubmitAssignmentPage = () => {
     return `${mins}m`;
   };
 
-  const loadImageForPdf = (src) =>
-    new Promise((resolve, reject) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.width;
-      canvas.height = img.height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      resolve({
-          dataUrl: canvas.toDataURL('image/png'),
-          format: 'PNG',
-          width: img.width,
-          height: img.height,
-        });
-      };
-      img.onerror = reject;
-      img.src = src;
-    });
-
   const handleDownloadFeedback = async () => {
     if (!result) {
       return;
     }
-    const feedbackText = recoverArabicMojibake(result.feedback || '');
-
-    const doc = new jsPDF();
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const margin = 16;
-    let y = 20;
-
-    doc.setFillColor(248, 250, 252);
-    doc.rect(0, 0, pageWidth, 38, 'F');
-    doc.setDrawColor(226, 232, 240);
-    doc.line(0, 38, pageWidth, 38);
-
     try {
-      const selectedPdfLogo = getPdfLogoByProfile(assignment?.gradingProfile);
-      const logoAsset = await loadImageForPdf(selectedPdfLogo);
-      const maxLogoWidth = 22;
-      const maxLogoHeight = 18;
-      const ratio =
-        logoAsset.width && logoAsset.height
-          ? logoAsset.width / logoAsset.height
-          : 1;
-      let drawWidth = maxLogoWidth;
-      let drawHeight = drawWidth / ratio;
-      if (drawHeight > maxLogoHeight) {
-        drawHeight = maxLogoHeight;
-        drawWidth = drawHeight * ratio;
-      }
-      const drawY = 8 + (24 - drawHeight) / 2;
-      doc.addImage(
-        logoAsset.dataUrl,
-        logoAsset.format,
-        margin,
-        drawY,
-        drawWidth,
-        drawHeight
-      );
-    } catch (err) {
-      // If logo fails, continue without it.
-    }
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(18);
-    doc.text('Assignment Feedback', margin + 30, 20);
-
-    doc.setFontSize(10);
-    doc.setFont('helvetica', 'normal');
-    doc.text('Sa7a7ly', margin + 30, 28);
-
-    y = 50;
-    const summaryW = pageWidth - margin * 2;
-    const summaryH = 24;
-    const studentW = summaryW * 0.32;
-    const assignmentW = summaryW * 0.48;
-    const gradeW = summaryW - studentW - assignmentW;
-    const studentX = margin;
-    const assignmentX = studentX + studentW;
-    const gradeX = assignmentX + assignmentW;
-
-    doc.setDrawColor(226, 232, 240);
-    doc.roundedRect(margin, y, summaryW, summaryH, 3, 3, 'S');
-    doc.line(assignmentX, y, assignmentX, y + summaryH);
-    doc.line(gradeX, y, gradeX, y + summaryH);
-
-    const drawSectionValue = ({ label, value, x, width }) => {
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8);
-      doc.text(label, x + width / 2, y + 6, { align: 'center' });
-
-      const valueText = String(value || 'N/A');
-      const hasArabic = /[\u0600-\u06FF]/.test(valueText);
-
-      if (!hasArabic) {
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(10);
-        const lines = doc.splitTextToSize(valueText, width - 8);
-        const singleLine = lines[0] || 'N/A';
-        doc.text(singleLine, x + width / 2, y + 14, { align: 'center' });
-        return;
-      }
-
-      const canvas = document.createElement('canvas');
-      canvas.width = 1200;
-      canvas.height = 120;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        doc.text(valueText, x + width / 2, y + 14, { align: 'center' });
-        return;
-      }
-
-      const arabicFontFamily = "'Noto Naskh Arabic','Amiri','Tahoma','Arial',sans-serif";
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.direction = 'rtl';
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'top';
-      ctx.font = `46px ${arabicFontFamily}`;
-      ctx.fillStyle = '#111827';
-
-      const horizontalPadding = 30;
-      const maxTextWidthPx = canvas.width - horizontalPadding * 2;
-      const words = valueText.split(/\s+/).filter(Boolean);
-      const lines = [];
-      let current = '';
-      words.forEach((word) => {
-        const test = current ? `${current} ${word}` : word;
-        if (ctx.measureText(test).width <= maxTextWidthPx) {
-          current = test;
-        } else {
-          if (current) lines.push(current);
-          current = word;
-        }
+      await downloadFeedbackReport({
+        student: user?.name,
+        assignmentTitle: assignment?.title,
+        classroomName: assignment?.classroom?.name || assignment?.classroomId?.name,
+        grade: result.grade,
+        totalPoints: assignment?.totalPoints,
+        feedback: recoverArabicMojibake(result.feedback || ''),
+        submittedAt: existingSubmission?.submittedAt,
+        logoSrc: getPdfLogoByProfile(assignment?.gradingProfile),
+        lang,
       });
-      if (current) lines.push(current);
-
-      const singleLine = lines[0] || 'N/A';
-      const displayLine = lines.length > 1 ? `${singleLine}...` : singleLine;
-      ctx.fillText(displayLine, canvas.width - horizontalPadding, 10);
-
-      const img = canvas.toDataURL('image/png');
-      doc.addImage(img, 'PNG', x + 3, y + 8, width - 6, 8);
-    };
-
-    drawSectionValue({
-      label: 'Student',
-      value: user?.name || 'N/A',
-      x: studentX,
-      width: studentW,
-    });
-    drawSectionValue({
-      label: 'Assignment',
-      value: assignment?.title || 'N/A',
-      x: assignmentX,
-      width: assignmentW,
-    });
-    drawSectionValue({
-      label: 'Grade',
-      value: `${result.grade}${
-        assignment?.totalPoints != null ? ` / ${assignment.totalPoints}` : ''
-      }`,
-      x: gradeX,
-      width: gradeW,
-    });
-
-    y += 30;
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
-    doc.text('Feedback Summary', margin, y);
-
-    y += 6;
-    doc.setDrawColor(226, 232, 240);
-    doc.roundedRect(margin, y, pageWidth - margin * 2, pageHeight - y - margin, 3, 3, 'S');
-
-    y += 8;
-    drawFeedbackTextToPdf({
-      doc,
-      text: feedbackText,
-      x: margin + 4,
-      y,
-      width: pageWidth - margin * 2 - 8,
-      pageHeight,
-      margin,
-      addPageFrame: () => {
-        doc.setDrawColor(226, 232, 240);
-        doc.roundedRect(
-          margin,
-          margin,
-          pageWidth - margin * 2,
-          pageHeight - margin * 2,
-          3,
-          3,
-          'S'
-        );
-      },
-    });
-
-    const safeTitle = (assignment?.title || 'assignment')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)+/g, '');
-    doc.save(`feedback-${safeTitle || 'assignment'}.pdf`);
+    } catch (err) {
+      console.error('Failed to build feedback PDF', err);
+    }
   };
   const feedbackSections = parseFeedbackSections(result?.feedback);
 

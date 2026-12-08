@@ -49,6 +49,17 @@ const assignmentSchema = new mongoose.Schema(
       ref: 'User',
       required: [true, 'Creator is required'],
     },
+    // Set when the assignment was imported from Google Classroom.
+    googleClassroom: {
+      type: {
+        courseId: String,
+        courseWorkId: String,
+        alternateLink: String,
+        importedAt: Date,
+        lastSyncedAt: Date,
+      },
+      default: undefined,
+    },
   },
   {
     timestamps: { createdAt: 'createdAt', updatedAt: false },
@@ -58,5 +69,6 @@ const assignmentSchema = new mongoose.Schema(
 
 assignmentSchema.index({ classroomId: 1 });
 assignmentSchema.index({ createdBy: 1 });
+assignmentSchema.index({ classroomId: 1, 'googleClassroom.courseWorkId': 1 });
 
 module.exports = mongoose.model('Assignment', assignmentSchema);

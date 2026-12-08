@@ -24,6 +24,10 @@ const classroomSchema = new mongoose.Schema(
     assistantIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     studentIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     assignments: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Assignment' }],
+
+    // Google Classroom course this classroom imports from (set on first import).
+    googleCourseId: { type: String, default: null },
+    googleCourseName: { type: String, default: '' },
   },
   {
     timestamps: true,

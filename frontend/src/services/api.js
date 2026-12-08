@@ -327,4 +327,30 @@ export const getResubmissionRequests = (userId, status) =>
 export const updateResubmissionRequest = (id, data) =>
   API.patch(`/resubmissions/${id}`, data);
 
+// GOOGLE CLASSROOM
+export const getGoogleClassroomStatus = () =>
+  API.get('/google-classroom/status');
+
+export const connectGoogleClassroom = (code) =>
+  API.post('/google-classroom/connect', { code });
+
+export const disconnectGoogleClassroom = () =>
+  API.delete('/google-classroom/connect');
+
+export const getGoogleClassroomCourses = () =>
+  API.get('/google-classroom/courses');
+
+export const getGoogleClassroomCourseWork = (courseId, classroomId) =>
+  API.get(`/google-classroom/courses/${encodeURIComponent(courseId)}/coursework`, {
+    params: classroomId ? { classroomId } : {},
+  });
+
+export const importGoogleClassroomCourseWork = (classroomId, formData) =>
+  API.post(`/google-classroom/classrooms/${classroomId}/import`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+
+export const syncGoogleClassroomSubmissions = (assignmentId) =>
+  API.post(`/google-classroom/assignments/${assignmentId}/sync-submissions`);
+
 export default API;
